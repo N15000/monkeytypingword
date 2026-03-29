@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Typing Test</title>
+  <style>
+    body {
+      margin: 0;
+      background: #1e1f22;
+      color: #aaa;
+      font-family: monospace;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      padding: 15px 30px;
+      font-size: 14px;
+    }
+    .logo { color: #facc15; font-weight: bold; }
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .text {
+      max-width: 800px;
+      font-size: 24px;
+      line-height: 1.6;
+      text-align: center;
+    }
+    .correct { color: white; }
+    .wrong { color: red; }
+    .default { color: #555; }
+    .stats { margin-top: 30px; display: flex; gap: 40px; }
+    button {
+      margin-top: 20px;
+      padding: 5px 15px;
+      background: #333;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    textarea {
+      opacity: 0;
+      position: absolute;
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">monkeytype</div>
+  <div>time 30 60</div>
+</div>
+
+<div class="main">
+  <div>english</div>
+  <div id="text" class="text"></div>
+
+  <textarea id="input"></textarea>
+
+  <div class="stats">
+    <div id="time">0s</div>
+    <div id="wpm">0 wpm</div>
+    <div id="accuracy">100%</div>
+  </div>
+
+  <button onclick="resetTest()">reset</button>
+</div>
+
+<script>
+const WORDS = [
+  "if","mean","fact","she","there","as","not","off","place","possible","they","would","no",
+  "now","people","over","govern","number","use","any","show","must","seem","be","become",
+  "then","write","again","help","at","up","some","keep","course","call","right"
+];
+
+let text = "";
+let input = "";
+let time = 0;
+let timer = null;
+let running = false;
+
+function generateWords(count=30) {
+  let result = [];
+  for (let i = 0; i < count; i++) {
+    result.push(WORDS[Math.floor(Math.random() * WORDS.length)]);
+  }
+  return result.join(" ");
+}
+
+function renderText() {
+  const container = document.getElementById("text");
+  container.innerHTML = "";
+
+  text.split("").forEach((char, i) => {
+    const span = document.createElement("span");
+    if (i < input.length) {
+      span.className = input[i] === char ? "correct" : "wrong";
+    } else {
+      span.className = "default";
+    }
+    span.textContent = char;
+    container.appendChild(span);
+  });
+}
+
+function updateStats() {
+  const words = input.trim().split(/\s+/).filter(Boolean).length;
+  const minutes = time / 60;
+  const wpm = minutes > 0 ? Math.round(words / minutes) : 0;
+
+  let correct = 0;
+  for (let i = 0; i < input.length; i++) {
+    if (input[i] === text[i]) correct++;
+  }
+
+  const accuracy = input.length ? Math.round((correct / input.length) * 100) : 100;
+
+  document.getElementById("time").innerText = time + "s";
+  document.getElementById("wpm").innerText = wpm + " wpm";
+  document.getElementById("accuracy").innerText = accuracy + "%";
+}
+
+function startTimer() {
+  if (!running) {
+    running = true;
+    timer = setInterval(() => {
+      time++;
+      updateStats();
+    }, 1000);
+  }
+}
+
+function resetTest() {
+  input = "";
+  time = 0;
+  running = false;
+  clearInterval(timer);
+  text = generateWords();
+  document.getElementById("input").value = "";
+  renderText();
+  updateStats();
+}
+
+// Input listener
+document.getElementById("input").addEventListener("input", (e) => {
+  startTimer();
+  input = e.target.value;
+  renderText();
+  updateStats();
+});
+
+// Focus on load
+window.onload = () => {
+  text = generateWords();
+  renderText();
+  document.getElementById("input").focus();
+};
+</script>
+
+</body>
+</html>
